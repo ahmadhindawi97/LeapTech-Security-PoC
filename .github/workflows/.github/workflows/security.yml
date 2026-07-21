@@ -1,0 +1,27 @@
+name: Leap Tech - DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  security-scan:
+    name: Automated Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Secret Scanning (TruffleHog)
+        uses: trufflesecurity/trufflehog-actions-scan@v3.0.0
+        with:
+          path: ./
+          base: ${{ github.event.before }}
+          head: ${{ github.sha }}
+
+      - name: Node.js Dependency Security Scan
+        run: |
+          npm audit --audit-level=high || true
